@@ -9,5 +9,18 @@ export default defineConfig({
 			"server-only": "next/dist/compiled/server-only/empty.js",
 		},
 	},
-	// TODO: set up projects
+	test: {
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: "unit",
+					include: ["test/unit/**/*.test.{ts,tsx}"],
+					// Component tests opt into jsdom with @vitest-environment
+					environment: "node",
+					setupFiles: ["test/setup/unit.ts"],
+				},
+			},
+		],
+	},
 });
