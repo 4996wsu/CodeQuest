@@ -21,6 +21,19 @@ export default defineConfig({
 					setupFiles: ["test/setup/unit.ts"],
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "integration",
+					include: ["test/integration/**/*.test.{ts,tsx}"],
+					environment: "node",
+					globalSetup: ["test/setup/supabase.global.ts"],
+					setupFiles: ["test/setup/integration.ts"],
+					testTimeout: 60_000,
+					hookTimeout: 60_000,
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });
