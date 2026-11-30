@@ -26,3 +26,10 @@ export function resetRequest() {
 	cookies.clear();
 	current = null;
 }
+
+// redirect() and notFound() are tagged with a digest
+export function getDigest(error: unknown) {
+	return typeof error === "object" && error !== null && "digest" in error
+		? String(error.digest)
+		: null;
+}
