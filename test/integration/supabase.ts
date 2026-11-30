@@ -67,3 +67,66 @@ export async function deleteUsers() {
 
 	created.clear();
 }
+
+export async function createClass(professor: TestUser) {
+	const { data, error } = await admin
+		.from("Classes")
+		.insert({
+			ProfessorID: professor.id,
+			ClassName: "CSC 4996",
+			Description: "Integration test class",
+			ClassCode: randomUUID().replaceAll("-", "").slice(0, 10),
+		})
+		.select("ClassID")
+		.single();
+
+	if (error) throw error;
+
+	return data;
+}
+
+export async function enroll(student: TestUser, classId: number) {
+	const { error } = await admin
+		.from("Enrollment")
+		.insert({ StudentID: student.id, ClassID: classId });
+
+	if (error) throw error;
+}
+
+// Loops & Arrays challenge used for IT-6 thru IT-10
+export const LOOPS_AND_ARRAYS = {
+	latitude: 42.3594,
+	longitude: -83.0717,
+	radius: 75,
+};
+
+export async function createChallenge(classId: number) {
+	const { data: challengeId, error } = await admin.rpc("create_challenge", {
+		class_id: classId,
+		title: "Loops & Arrays",
+		description: "Read n and print the first n even numbers, one per line.",
+		solution: "",
+		points: 10,
+		long: LOOPS_AND_ARRAYS.longitude,
+		lat: LOOPS_AND_ARRAYS.latitude,
+		radius: LOOPS_AND_ARRAYS.radius,
+	});
+
+	if (error) throw error;
+
+	const { error: testCaseError } = await admin.from("TestCase").insert([
+		{ ChallengeID: challengeId, Input: "3", ExpectedOutput: "0\n2\n4" },
+		{ ChallengeID: challengeId, Input: "5", ExpectedOutput: "0\n2\n4\n6\n8" },
+	]);
+
+	if (testCaseError) throw testCaseError;
+
+	return challengeId;
+}
+
+export function feetNorthOf(pin: typeof LOOPS_AND_ARRAYS, feet: number) {
+	return {
+		latitude: pin.latitude + feet / 364_813,
+		longitude: pin.longitude,
+	};
+}
