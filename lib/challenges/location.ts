@@ -25,6 +25,7 @@ interface ChallengeLocation {
 
 export const METERS_PER_FOOT = 0.3048;
 
+// Mean Earth radius in meters as defined by the IUGG
 const EARTH_RADIUS = 6_371_008.8 / METERS_PER_FOOT;
 
 function toRadians(degrees: number) {

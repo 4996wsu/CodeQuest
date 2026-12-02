@@ -14,8 +14,12 @@ import { Input } from "@/components/ui/input";
 
 export function SignInForm({ initialError }: { initialError?: string }) {
 	const [state, action, pending] = useActionState(signIn, {});
+
+	// The password is controlled to prevent field resets since the action
+	// doesn't return it for obvious security reasons
 	const [password, setPassword] = useState("");
 	const [visible, setVisible] = useState(false);
+
 	const error = state.error ?? initialError;
 
 	return (

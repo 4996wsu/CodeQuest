@@ -33,8 +33,10 @@ const ROLE_DESCRIPTIONS: Record<Role, string> = {
 
 export function SignUpForm() {
 	const [state, action, pending] = useActionState(signUp, {});
+
 	const [password, setPassword] = useState("");
 	const [visible, setVisible] = useState(false);
+
 	return (
 		<AuthCard
 			title="Create your account"

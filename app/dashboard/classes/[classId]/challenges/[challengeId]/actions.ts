@@ -136,6 +136,8 @@ export async function submitSolution(input: {
 		ExpectedOutput: string | null;
 	}[];
 
+	// The admin client loads the hidden test cases for grading since RLS only
+	// allows students to read the first test case
 	try {
 		const { data, error } = await createAdminClient()
 			.from("TestCase")
@@ -186,6 +188,8 @@ export async function submitSolution(input: {
 
 	let recorded: boolean;
 
+	// Only the service role can execute record_submission, because the caller
+	// supplies the student ID and the score
 	try {
 		const { data, error } = await createAdminClient().rpc("record_submission", {
 			p_student_id: user.id,
@@ -209,6 +213,9 @@ export async function submitSolution(input: {
 	revalidatePath(`/dashboard/classes/${challenge.ClassID}`);
 	revalidatePath(`/dashboard/classes/${challenge.ClassID}/challenges/${challengeId}`);
 
+	// record_submission returns false when the stored submission is already
+	// correct, for example after a correct submission from another tab. The
+	// correct row stays, and this attempt is not saved.
 	if (!recorded) {
 		return {
 			result,
@@ -401,6 +408,9 @@ export async function overrideSubmissionScore(input: {
 		return { error: `Points can't be more than ${maxPoints}.` };
 	}
 
+	// record_submission overwrites Score when the student submits again after an
+	// incorrect attempt, so an override on an incorrect submission lasts only until
+	// the next attempt
 	const { error } = await supabase
 		.from("Submission")
 		.update({ Score: score })

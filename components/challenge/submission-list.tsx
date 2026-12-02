@@ -34,7 +34,10 @@ export interface SubmissionRow {
 	feedback: string | null;
 }
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+	dateStyle: "medium",
+	timeStyle: "short",
+});
 
 const helper = createColumnHelper<DataTableFeatures, SubmissionRow>();
 

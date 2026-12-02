@@ -18,6 +18,8 @@ export default async function ConfirmEmail({ searchParams }: PageProps<"/sign-up
 			altLabel="Sign in"
 			altHref="/sign-in"
 		>
+			{/* The token is verified on submit, not on page load; otherwise,
+			link scanners would use up the token. Same for password resets. */}
 			<form action={confirmEmail}>
 				<input type="hidden" name="token_hash" value={token_hash} />
 
