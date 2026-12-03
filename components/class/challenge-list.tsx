@@ -200,13 +200,20 @@ export function ChallengeList({
 	const isEmpty = !error && challenges.length === 0;
 	const filtered = table.state.columnFilters.length > 0;
 
-	const action =
-		error || isEmpty ? null : (
-			<div className="flex items-center gap-2">
-				{showStatus && <CompletionFilter table={table} />}
-				{createButton}
-			</div>
-		);
+	const action = (
+		<div className="flex items-center gap-2">
+			<Input
+				type="search"
+				className="h-8 w-36 bg-card sm:w-56"
+				placeholder="Search by challenge name"
+				aria-label="Search by challenge name"
+				value={search}
+				onChange={(e) => table.setGlobalFilter(e.target.value)}
+			/>
+			{showStatus && <CompletionFilter table={table} />}
+			{createButton}
+		</div>
+	);
 
 	return (
 		<ClassSection
@@ -214,21 +221,7 @@ export function ChallengeList({
 			title="Challenges"
 			icon={Flag02Icon}
 			count={challenges.length}
-			action={
-				error || isEmpty ? null : (
-					<div className="flex items-center gap-2">
-						<Input
-							type="search"
-							className="h-8 w-36 bg-card sm:w-56"
-							placeholder="Search by challenge name"
-							aria-label="Search by challenge name"
-							value={search}
-							onChange={(e) => table.setGlobalFilter(e.target.value)}
-						/>
-						{createButton}
-					</div>
-				)
-			}
+			action={error || isEmpty ? null : action}
 		>
 			{error ? (
 				<SectionError what="challenges" />
