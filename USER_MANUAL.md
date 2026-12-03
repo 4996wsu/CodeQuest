@@ -124,15 +124,15 @@ The class's **join code** is at the top of the class page. Use the copy button n
 
 1. Open a class and click **Create a challenge** in the **Challenges** section.
 2. Fill in **Details**:
-    - **Name:** the challenge title, such as "Loops & Arrays".
-    - **Points:** a whole number from 1 to 100 (default 10). These are awarded the first time a student solves the challenge.
-    - **Problem:** the instructions students read once they reach the location.
+   - **Name:** the challenge title, such as "Loops & Arrays".
+   - **Points:** a whole number from 1 to 100 (default 10). These are awarded the first time a student solves the challenge.
+   - **Problem:** the instructions students read once they reach the location.
 3. Set the **Location**:
-    - Click the map to drop a pin where students have to go.
-    - Pick an **Unlock radius**: **Outdoor spot** (75 ft), **One building** (150 ft), or **Nearby** (300 ft). Near buildings, phone location can be off by 30 to 100 ft, so a bigger radius is recommended.
-    - To keep the pin off the map until students are inside the unlock radius, check **Hide pin on the map**.
+   - Click the map to drop a pin where students have to go.
+   - Pick an **Unlock radius**: **Outdoor spot** (75 ft), **One building** (150 ft), or **Nearby** (300 ft). Near buildings, phone location can be off by 30 to 100 ft, so a bigger radius is recommended.
+   - To keep the pin off the map until students are inside the unlock radius, check **Hide pin on the map**.
 4. Add **Test cases**, each with an **Input** and an **Expected output**. Students will see the first test case as an example, but all of them have to pass.
-    - You can verify your test cases with AI. If something is wrong, the AI will tell you what to fix.
+   - You can verify your test cases with AI. If something is wrong, the AI will tell you what to fix.
 5. Click **Create challenge**, or **Save changes** if you're editing.
 
 ### Generate a challenge with AI
