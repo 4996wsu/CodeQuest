@@ -40,8 +40,7 @@ CodeQuest will send you a confirmation email. Follow the link in it to finish se
 
 1. Click **Sign in**.
 2. Enter your email and password.
-3. If you want to stay signed in on this device, check **Remember me**.
-4. Click **Sign in** to go to your dashboard.
+3. Click **Sign in** to go to your dashboard.
 
 ### Reset your password
 

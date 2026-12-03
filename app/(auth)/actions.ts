@@ -15,14 +15,13 @@ export interface AuthFormState<T> {
 	values?: T;
 }
 
-export type SignInState = AuthFormState<{ email: string; remember: boolean }>;
+export type SignInState = AuthFormState<{ email: string }>;
 
 export type SignUpState = AuthFormState<{ name: string; email: string; role: string }>;
 
 export async function signIn(_prevState: SignInState, formData: FormData): Promise<SignInState> {
 	const values = {
 		email: formData.get("email")?.toString() ?? "",
-		remember: formData.has("remember"),
 	};
 
 	const parsed = v.safeParse(SignInSchema, Object.fromEntries(formData));

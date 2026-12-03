@@ -7,7 +7,6 @@ import { signIn } from "@/app/(auth)/actions";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ForgotPasswordDialog } from "@/components/auth/forgot-password-dialog";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { Input } from "@/components/ui/input";
@@ -85,19 +84,7 @@ export function SignInForm({ initialError }: { initialError?: string }) {
 						<FieldError>{state.fieldErrors?.password}</FieldError>
 					</Field>
 
-					<Field orientation="horizontal">
-						<FieldLabel className="text-label" htmlFor="remember">
-							{/* React resets the form after each submit, and Base UI's hidden
-							input only picks up defaultChecked on mount, so remount it */}
-							<Checkbox
-								key={String(state.values?.remember)}
-								id="remember"
-								name="remember"
-								defaultChecked={state.values?.remember}
-							/>
-							Remember me
-						</FieldLabel>
-
+					<Field orientation="horizontal" className="justify-end">
 						<ForgotPasswordDialog />
 					</Field>
 
