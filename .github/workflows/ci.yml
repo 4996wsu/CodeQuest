@@ -6,10 +6,19 @@ on:
       - dev
       - main
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Exclude containers tests don't use for faster startup
+  SUPABASE_EXCLUDE: studio,imgproxy,edge-runtime,logflare,vector,supavisor
 
 jobs:
   lint:
-    name: Lint
+    name: Lint & typecheck
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -20,3 +29,45 @@ jobs:
           version: 12
           runtime: node@24
           cache: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up pnpm
+        uses: pnpm/setup@v1
+        with:
+          version: 12
+          runtime: node@24
+          cache: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run unit tests
+        run: pnpm test:unit
+
+  integration:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up pnpm
+        uses: pnpm/setup@v1
+        with:
+          version: 12
+          runtime: node@24
+          cache: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Start Supabase
+        run: pnpm exec supabase start -x "$SUPABASE_EXCLUDE"
+      - name: Run integration tests
+        run: pnpm test:integration
