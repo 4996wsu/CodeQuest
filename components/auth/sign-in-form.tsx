@@ -1,11 +1,10 @@
 "use client";
-import { EyeClosedIcon as eye_closed } from "@hugeicons/core-free-icons";
-import { EyeIcon as eye_open } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { useActionState, useState } from "react";
+
+import { useActionState } from "react";
 import { signIn } from "@/app/(auth)/actions";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ForgotPasswordDialog } from "@/components/auth/forgot-password-dialog";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
@@ -13,12 +12,6 @@ import { Input } from "@/components/ui/input";
 
 export function SignInForm({ initialError }: { initialError?: string }) {
 	const [state, action, pending] = useActionState(signIn, {});
-
-	// The password is controlled to prevent field resets since the action
-	// doesn't return it for obvious security reasons
-	const [password, setPassword] = useState("");
-	const [visible, setVisible] = useState(false);
-
 	const error = state.error ?? initialError;
 
 	return (
@@ -58,28 +51,13 @@ export function SignInForm({ initialError }: { initialError?: string }) {
 							Password
 						</FieldLabel>
 
-						<div className="relative">
-							<Input
-								className="h-11 pr-11"
-								id="password"
-								name="password"
-								type={visible ? "text" : "password"}
-								value={password}
-								onChange={(e) => setPassword(e.target.value)}
-								autoComplete="current-password"
-								required
-								aria-invalid={Boolean(state.fieldErrors?.password) || undefined}
-							/>
-
-							<button
-								type="button"
-								className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
-								onClick={() => setVisible(!visible)}
-								aria-label={visible ? "Hide password" : "Show password"}
-							>
-								<HugeiconsIcon icon={visible ? eye_open : eye_closed} size={18} />
-							</button>
-						</div>
+						<PasswordInput
+							id="password"
+							name="password"
+							autoComplete="current-password"
+							required
+							aria-invalid={Boolean(state.fieldErrors?.password) || undefined}
+						/>
 
 						<FieldError>{state.fieldErrors?.password}</FieldError>
 					</Field>

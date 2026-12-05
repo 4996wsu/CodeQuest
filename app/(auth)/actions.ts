@@ -2,11 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import * as v from "valibot";
-import { isRole, roleHome } from "@/lib/auth/roles";
+import { roleHome } from "@/lib/auth/roles";
 import { SignInSchema, SignUpSchema } from "@/lib/auth/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { toFieldErrors } from "@/lib/validation";
+import { parseFields } from "@/lib/validation";
 
 export interface AuthFormState<T> {
 	error?: string;
@@ -24,17 +23,13 @@ export async function signIn(_prevState: SignInState, formData: FormData): Promi
 		email: formData.get("email")?.toString() ?? "",
 	};
 
-	const parsed = v.safeParse(SignInSchema, Object.fromEntries(formData));
+	const parsed = parseFields(SignInSchema, Object.fromEntries(formData));
 
 	if (!parsed.success) {
-		return {
-			values,
-			fieldErrors: toFieldErrors(v.flatten<typeof SignInSchema>(parsed.issues).nested ?? {}),
-		};
+		return { values, fieldErrors: parsed.fieldErrors };
 	}
 
 	const supabase = await createClient();
-
 	const { data, error } = await supabase.auth.signInWithPassword(parsed.output);
 
 	if (error) {
@@ -43,7 +38,7 @@ export async function signIn(_prevState: SignInState, formData: FormData): Promi
 
 	const role = data.user.user_metadata?.role;
 
-	redirect(roleHome(isRole(role) ? role : null));
+	redirect(roleHome(role));
 }
 
 export async function signUp(_prevState: SignUpState, formData: FormData): Promise<SignUpState> {
@@ -53,13 +48,10 @@ export async function signUp(_prevState: SignUpState, formData: FormData): Promi
 		role: formData.get("role")?.toString() ?? "",
 	};
 
-	const parsed = v.safeParse(SignUpSchema, Object.fromEntries(formData));
+	const parsed = parseFields(SignUpSchema, Object.fromEntries(formData));
 
 	if (!parsed.success) {
-		return {
-			values,
-			fieldErrors: toFieldErrors(v.flatten<typeof SignUpSchema>(parsed.issues).nested ?? {}),
-		};
+		return { values, fieldErrors: parsed.fieldErrors };
 	}
 
 	const { name, email, password, role } = parsed.output;
@@ -105,7 +97,7 @@ export async function confirmEmail(formData: FormData) {
 
 	const role = data.user?.user_metadata?.role;
 
-	redirect(roleHome(isRole(role) ? role : null));
+	redirect(roleHome(role));
 }
 
 export async function signOut() {

@@ -138,7 +138,6 @@ const actionsColumn = (classId: string) =>
 		id: "actions",
 		header: () => <span className="sr-only">Actions</span>,
 		cell: (info) => (
-			// Sits above the row-wide title link so the menu stays clickable
 			<div className="relative z-10 flex justify-end">
 				<ChallengeActions
 					classId={classId}

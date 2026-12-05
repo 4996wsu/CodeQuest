@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { sendResetPasswordEmail } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,15 +17,13 @@ import { FormError } from "@/components/ui/form-error";
 import { Input } from "@/components/ui/input";
 
 export function ForgotPasswordDialog() {
-	const [open, setOpen] = useState(false);
-
 	const [state, action, pending] = useActionState(sendResetPasswordEmail, {
 		success: "",
 		error: "",
 	});
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog>
 			<DialogTrigger
 				className="ml-auto rounded-sm text-caption text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				render={<button type="button" />}

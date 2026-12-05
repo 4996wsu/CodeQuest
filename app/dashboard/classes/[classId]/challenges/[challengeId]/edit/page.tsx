@@ -2,7 +2,7 @@ import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { updateChallenge } from "@/app/dashboard/classes/[classId]/challenges/new/actions";
+import { updateChallenge } from "@/app/dashboard/classes/[classId]/challenges/[challengeId]/actions";
 import { ChallengeForm } from "@/components/challenge/challenge-form";
 import { DashboardPageHeader } from "@/components/dashboard/dashboard-page-header";
 import { requireSessionUser } from "@/lib/auth/session";
@@ -17,10 +17,13 @@ export default async function EditChallengePage(
 	props: PageProps<"/dashboard/classes/[classId]/challenges/[challengeId]/edit">,
 ) {
 	const params = await props.params;
+
 	const classId = Number(params.classId);
 	const challengeId = Number(params.challengeId);
 
-	if (!Number.isSafeInteger(classId) || !Number.isSafeInteger(challengeId)) notFound();
+	if (!Number.isSafeInteger(classId) || !Number.isSafeInteger(challengeId)) {
+		notFound();
+	}
 
 	const user = await requireSessionUser();
 	const supabase = await createClient();
@@ -39,13 +42,14 @@ export default async function EditChallengePage(
 	if (error) console.error(error);
 
 	// Only the class's professor can edit, so anyone else gets a 404
-	if (!challenge || challenge.Classes.ProfessorID !== user.id) notFound();
+	if (!challenge || challenge.Classes.ProfessorID !== user.id) {
+		notFound();
+	}
 
 	const location = challenge.Locations[0];
 
 	if (!location) {
 		console.error(`Challenge ${challengeId} is missing its location`);
-
 		notFound();
 	}
 

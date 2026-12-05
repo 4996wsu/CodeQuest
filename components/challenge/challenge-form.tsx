@@ -11,7 +11,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import type * as React from "react";
-import type { ChallengeFormState } from "@/app/dashboard/classes/[classId]/challenges/new/actions";
 import { ChallengeGenerator } from "@/components/challenge/challenge-generator";
 import {
 	TestCaseEditor,
@@ -36,6 +35,7 @@ import { Panel, PanelHeader, PanelIcon, PanelSurface } from "@/components/ui/pan
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import type { GeneratedChallenge } from "@/lib/ai/challenge";
+import type { ChallengeFormState } from "@/lib/challenges/form";
 import {
 	DEFAULT_UNLOCK_RADIUS,
 	UNLOCK_RADII,
@@ -262,12 +262,9 @@ export function ChallengeForm({
 							<div className="absolute inset-0">
 								<MapView
 									mode="professor"
-									className="size-full"
 									radius={radius}
 									initialPin={initial?.location}
-									locationSelect={(longitude, latitude) =>
-										setLocation({ longitude, latitude })
-									}
+									onLocationSelect={setLocation}
 								/>
 							</div>
 

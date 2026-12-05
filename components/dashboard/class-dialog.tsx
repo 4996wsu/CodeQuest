@@ -84,8 +84,6 @@ export function ClassDialog({
 					<DialogTitle>{text.title}</DialogTitle>
 				</DialogHeader>
 
-				{/* React resets the form after each submit, so the defaults put back
-				    whatever was typed when the action fails */}
 				<form action={action}>
 					{props.mode === "edit" && (
 						<input type="hidden" name="classId" value={props.classId} />

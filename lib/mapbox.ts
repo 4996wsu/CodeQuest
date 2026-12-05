@@ -44,10 +44,6 @@ export function selectChallengeLocation(
 	return () => map.off("click", handleClick);
 }
 
-export function removeChallengeMarker(marker: mapboxgl.Marker) {
-	marker.remove();
-}
-
 export function showStudentLocation(map: mapboxgl.Map) {
 	const geolocate = new mapboxgl.GeolocateControl({
 		positionOptions: { enableHighAccuracy: true, timeout: 10_000 },

@@ -14,6 +14,18 @@ import { isWithinUnlockRadius } from "@/lib/challenges/location";
 import { getSavedPosition } from "@/lib/challenges/position";
 import { createClient } from "@/lib/supabase/server";
 
+function challengeStatus(submissions: { Status: string | null }[]): ChallengeStatus {
+	if (submissions.some((s) => s.Status === "correct")) {
+		return "solved";
+	}
+
+	if (submissions.length > 0) {
+		return "attempted";
+	}
+
+	return "not_started";
+}
+
 export default async function ClassPage(props: PageProps<"/dashboard/classes/[classId]">) {
 	const { classId } = await props.params;
 	const id = Number(classId);
@@ -48,7 +60,6 @@ export default async function ClassPage(props: PageProps<"/dashboard/classes/[cl
 		]);
 
 	const c = classResult.data;
-
 	if (!c) notFound();
 
 	for (const { error } of [challengesResult, rosterResult, leaderboardResult]) {
@@ -58,19 +69,11 @@ export default async function ClassPage(props: PageProps<"/dashboard/classes/[cl
 	const isProfessor = c.ProfessorID === user.id;
 
 	const allChallenges = (challengesResult.data ?? []).map(
-		({ Submission: submissions, ...ch }) => {
-			const status: ChallengeStatus = submissions.some((s) => s.Status === "correct")
-				? "solved"
-				: submissions.length > 0
-					? "attempted"
-					: "not_started";
-
-			return {
-				...ch,
-				status,
-				hasFeedback: submissions.some((s) => s.Feedback !== null),
-			};
-		},
+		({ Submission: submissions, ...ch }) => ({
+			...ch,
+			status: challengeStatus(submissions),
+			hasFeedback: submissions.some((s) => s.Feedback !== null),
+		}),
 	);
 
 	// Students only see challenges they're standing near or have already solved
@@ -103,6 +106,18 @@ export default async function ClassPage(props: PageProps<"/dashboard/classes/[cl
 					: null,
 			})),
 		);
+
+	const nearbyEmpty = position
+		? {
+				title: "No challenges nearby",
+				description:
+					"Walk around campus. Challenges show up here once you're close to one.",
+			}
+		: {
+				title: "Finding challenges near you",
+				description:
+					"Allow location access so challenges show up when you're close to one.",
+			};
 
 	// only professors get emails
 	const roster = (rosterResult.data ?? [])
@@ -144,21 +159,7 @@ export default async function ClassPage(props: PageProps<"/dashboard/classes/[cl
 				create={isProfessor}
 				showStatus={!isProfessor}
 				linkRows={isProfessor}
-				empty={
-					!isStudent
-						? undefined
-						: position
-							? {
-									title: "No challenges nearby",
-									description:
-										"Walk around campus. Challenges show up here once you're close to one.",
-								}
-							: {
-									title: "Finding challenges near you",
-									description:
-										"Allow location access so challenges show up when you're close to one.",
-								}
-				}
+				empty={isStudent ? nearbyEmpty : undefined}
 			/>
 
 			<div className="grid items-start gap-6 lg:grid-cols-2">

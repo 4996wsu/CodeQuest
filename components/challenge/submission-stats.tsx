@@ -34,7 +34,6 @@ export function SubmissionStats({ stats, maxScore }: { stats: Stats; maxScore: n
 					<div className="flex w-full flex-col gap-3">
 						<p className="text-caption text-muted-foreground">Out of {maxScore} pts</p>
 
-						{/* dl = label/value pairs, screen readers read them together */}
 						<dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
 							<Fact label="Median" value={format(stats.medianScore)} />
 							<Fact label="Mode" value={format(stats.modeScore)} />

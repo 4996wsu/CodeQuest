@@ -3,7 +3,6 @@
 import { FilterHorizontalIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactTable } from "@tanstack/react-table";
-import { useMemo } from "react";
 import type { SubmissionRow } from "@/components/challenge/submission-list";
 import { STATUS_ORDER, statusLabel } from "@/components/challenge/submission-status";
 import { Badge } from "@/components/ui/badge";
@@ -52,21 +51,20 @@ export function SubmissionFilters({
 	table: ReactTable<DataTableFeatures, SubmissionRow, unknown>;
 	submissions: SubmissionRow[];
 }) {
-	const groups = useMemo(
-		() =>
-			filterGroups.map((group) => {
-				const order: readonly FilterValue[] = group.order;
-				const values = [...new Set(submissions.map((s) => s[group.columnId]))];
-				// Known values in their set order, then anything else, then missing
-				const rank = (v: FilterValue) =>
-					v === null ? Infinity : order.includes(v) ? order.indexOf(v) : order.length;
+	const groups = filterGroups.map((group) => {
+		const order: readonly FilterValue[] = group.order;
+		const values = [...new Set(submissions.map((s) => s[group.columnId]))];
 
-				values.sort((a, b) => rank(a) - rank(b) || String(a).localeCompare(String(b)));
+		// Known values in their set order, then anything else, then missing
+		const rank = (v: FilterValue) => {
+			if (v === null) return Infinity;
+			return order.includes(v) ? order.indexOf(v) : order.length;
+		};
 
-				return { ...group, values };
-			}),
-		[submissions],
-	);
+		values.sort((a, b) => rank(a) - rank(b) || String(a).localeCompare(String(b)));
+
+		return { ...group, values };
+	});
 
 	const selected = (columnId: string): FilterValue[] =>
 		(table.getColumn(columnId)?.getFilterValue() as FilterValue[] | undefined) ?? [];

@@ -65,9 +65,9 @@ describe("IT-7: Student unlocks a challenge on campus", () => {
 		await standAt(10);
 
 		const page = await loadChallengePage(classId, challengeId);
-		const [examples] = findProps(page.found ? page.tree : null, "Examples");
+		const [example] = findProps(page.found ? page.tree : null, "Example");
 
-		expect(examples.examples).toEqual([{ Input: "3", ExpectedOutput: "0\n2\n4" }]);
+		expect(example.example).toEqual({ Input: "3", ExpectedOutput: "0\n2\n4" });
 	});
 
 	it("step 5: stays unlocked after a reload while in range", async () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { deleteChallenge } from "@/app/dashboard/classes/[classId]/challenges/new/actions";
+import { deleteChallenge } from "@/app/dashboard/classes/[classId]/challenges/[challengeId]/actions";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -13,7 +13,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 
-// Opened from the challenge actions menu, so it has no trigger of its own
+// Opened from the challenge actions menu
 export function DeleteChallengeDialog({
 	classId,
 	challengeId,
