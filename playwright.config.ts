@@ -1,5 +1,8 @@
 //11.25 - Haniah Ahmed - setting up the playwright sonfiguration
 import { defineConfig, devices } from "@playwright/test";
+//to read local env
+import dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
 
 export default defineConfig({
 	testDir: "./e2e",
