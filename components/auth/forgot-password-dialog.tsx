@@ -1,8 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { sendResetPasswordEmail } from "@/app/(auth)/actions";
-import { AuthFormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -14,18 +13,17 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { FormError } from "@/components/ui/form-error";
 import { Input } from "@/components/ui/input";
 
 export function ForgotPasswordDialog() {
-	const [open, setOpen] = useState(false);
-
 	const [state, action, pending] = useActionState(sendResetPasswordEmail, {
 		success: "",
 		error: "",
 	});
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog>
 			<DialogTrigger
 				className="ml-auto rounded-sm text-caption text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				render={<button type="button" />}
@@ -59,7 +57,7 @@ export function ForgotPasswordDialog() {
 				) : (
 					<form action={action}>
 						<FieldGroup>
-							{state.error && <AuthFormError>{state.error}</AuthFormError>}
+							{state.error && <FormError>{state.error}</FormError>}
 
 							<Field>
 								<FieldLabel className="text-label" htmlFor="reset-email">

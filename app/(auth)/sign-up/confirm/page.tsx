@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { confirmEmail } from "@/app/(auth)/actions";
-import { AuthCard } from "@/components/auth-card";
+import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 
 export default async function ConfirmEmail({ searchParams }: PageProps<"/sign-up/confirm">) {
@@ -18,6 +18,8 @@ export default async function ConfirmEmail({ searchParams }: PageProps<"/sign-up
 			altLabel="Sign in"
 			altHref="/sign-in"
 		>
+			{/* The token is verified on submit, not on page load; otherwise,
+			link scanners would use up the token. Same for password resets. */}
 			<form action={confirmEmail}>
 				<input type="hidden" name="token_hash" value={token_hash} />
 

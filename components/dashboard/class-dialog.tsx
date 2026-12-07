@@ -3,7 +3,6 @@
 import type * as React from "react";
 import { useActionState, useId, useState } from "react";
 import { type ClassFormState, createClass, updateClass } from "@/app/dashboard/actions";
-import { AuthFormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -13,6 +12,7 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { FormError } from "@/components/ui/form-error";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -84,15 +84,13 @@ export function ClassDialog({
 					<DialogTitle>{text.title}</DialogTitle>
 				</DialogHeader>
 
-				{/* React resets the form after each submit, so the defaults put back
-				    whatever was typed when the action fails */}
 				<form action={action}>
 					{props.mode === "edit" && (
 						<input type="hidden" name="classId" value={props.classId} />
 					)}
 
 					<FieldGroup>
-						{state.error && <AuthFormError>{state.error}</AuthFormError>}
+						{state.error && <FormError>{state.error}</FormError>}
 
 						<Field data-invalid={Boolean(state.fieldErrors?.name) || undefined}>
 							<FieldLabel className="text-label" htmlFor={`${id}-name`}>

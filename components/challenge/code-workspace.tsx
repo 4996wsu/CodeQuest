@@ -36,6 +36,29 @@ function getCurrentPosition() {
 	});
 }
 
+function submitLabel(solved: boolean, submitting: boolean) {
+	if (solved) return "Solved";
+	if (submitting) return "Submitting";
+
+	return "Submit";
+}
+
+function verdictMessage(correct: boolean, points: number | undefined, problem: string | null) {
+	if (!correct && problem) {
+		return "Your program didn't finish cleanly, so it wasn't graded as correct.";
+	}
+
+	if (!correct) {
+		return "Not quite. Your output didn't match what this challenge expects.";
+	}
+
+	if (!points) {
+		return "Correct!";
+	}
+
+	return `Correct! You earned ${points} ${points === 1 ? "point" : "points"}.`;
+}
+
 function locationErrorMessage(error: GeolocationPositionError) {
 	return error.code === error.PERMISSION_DENIED
 		? "Allow location access to submit. Challenges can only be solved on location."
@@ -76,11 +99,11 @@ export function CodeWorkspace({
 	const outputRef = useRef<HTMLDivElement>(null);
 
 	const code = drafts[language];
-	const isSolved = solved || solvedHere;
 
-	// Locked once solved, and while a submission is being graded so the code
-	// left in the editor is exactly what was submitted
-	const locked = isSolved || (pending && pendingKind === "submit");
+	const isSolved = solved || solvedHere;
+	const running = pending && pendingKind === "run";
+	const submitting = pending && pendingKind === "submit";
+	const locked = isSolved || submitting;
 
 	function run(kind: Outcome["kind"]) {
 		setPendingKind(kind);
@@ -183,7 +206,7 @@ export function CodeWorkspace({
 						disabled={pending}
 					>
 						<HugeiconsIcon icon={PlayIcon} data-icon="inline-start" />
-						{pending && pendingKind === "run" ? "Running" : "Run"}
+						{running ? "Running" : "Run"}
 					</Button>
 
 					<Button
@@ -196,28 +219,22 @@ export function CodeWorkspace({
 							icon={isSolved ? CheckmarkCircle02Icon : SentIcon}
 							data-icon="inline-start"
 						/>
-						{isSolved
-							? "Solved"
-							: pending && pendingKind === "submit"
-								? "Submitting"
-								: "Submit"}
+						{submitLabel(isSolved, submitting)}
 					</Button>
 				</footer>
 			</Panel>
 
 			<div ref={outputRef} className="scroll-mt-24" role="status" aria-live="polite">
-				{pending ? (
-					<OutputShell
-						title={pendingKind === "submit" ? "Checking your solution" : "Running"}
-					>
+				{pending && (
+					<OutputShell title={submitting ? "Checking your solution" : "Running"}>
 						<PanelSurface className="flex flex-col gap-2 p-5" aria-hidden>
 							<span className="h-3 w-2/3 animate-pulse rounded-full bg-muted" />
 							<span className="h-3 w-1/3 animate-pulse rounded-full bg-muted" />
 						</PanelSurface>
 					</OutputShell>
-				) : outcome ? (
-					<OutputPanel outcome={outcome} />
-				) : null}
+				)}
+
+				{!pending && outcome && <OutputPanel outcome={outcome} />}
 			</div>
 		</div>
 	);
@@ -230,13 +247,7 @@ function OutputPanel({ outcome }: { outcome: Outcome }) {
 		<OutputShell title={result?.failed ? "Compiler output" : "Output"} meta={result?.problem}>
 			{kind === "submit" && correct !== undefined && (
 				<Verdict tone={correct ? "success" : "error"}>
-					{correct
-						? points
-							? `Correct! You earned ${points} ${points === 1 ? "point" : "points"}.`
-							: "Correct!"
-						: result?.problem
-							? "Your program didn’t finish cleanly, so it wasn’t graded as correct."
-							: "Not quite. Your output didn’t match what this challenge expects."}
+					{verdictMessage(correct, points, result?.problem ?? null)}
 				</Verdict>
 			)}
 

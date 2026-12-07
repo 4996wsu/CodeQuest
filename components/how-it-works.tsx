@@ -11,13 +11,13 @@ interface Step {
 const steps: Step[] = [
 	{
 		title: "Explore the Campus",
-		body: "Walk around different parts of campus serching for new challenges",
+		body: "Walk around different parts of campus searching for new challenges",
 		tagline: "Geofenced trigger",
 		icon: Cursor,
 	},
 	{
 		title: "Hack the Quest",
-		body: "Collaborate with team mates or work on your own to solve the challenges. Put your knowledge from classes to use!",
+		body: "Collaborate with teammates or work on your own to solve the challenges. Put your knowledge from classes to use!",
 		tagline: "Interactive debugging",
 		icon: Code,
 	},

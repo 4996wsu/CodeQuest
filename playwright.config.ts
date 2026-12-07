@@ -1,8 +1,12 @@
 //11.25 - Haniah Ahmed - setting up the playwright sonfiguration
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-//to read local env
-import dotenv from "dotenv";
-dotenv.config({ path: ".env.local" });
+
+for (const envFile of [".env.local", ".env"]) {
+	if (existsSync(envFile)) {
+		process.loadEnvFile(envFile);
+	}
+}
 
 export default defineConfig({
 	testDir: "./e2e",

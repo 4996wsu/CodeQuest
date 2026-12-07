@@ -1,6 +1,6 @@
 import * as v from "valibot";
-import { LANGUAGE_IDS } from "./challenges/languages";
-import { UNLOCK_RADII } from "./challenges/location";
+import { LANGUAGE_IDS } from "./languages";
+import { UNLOCK_RADII } from "./location";
 
 export const MIN_POINTS = 1;
 export const MAX_POINTS = 100;
@@ -133,7 +133,7 @@ export const GenerateChallengeSchema = v.object({
 //11.12  - Haniah Ahmed - finished the test case schema and altered the max length to 10
 //test cases: what the sorm sends when suggests to generate with ai
 const TestCaseSchema = v.object({
-	input: v.pipe(v.string(), v.maxLength(MAX_CODE_LENGTH, "")), //checking to  see if input is too long
+	input: v.pipe(v.string(), v.maxLength(MAX_CODE_LENGTH, "The input is too long.")), //checking to  see if input is too long
 	expectedOutput: v.pipe(
 		v.string(), //making sure its a string
 		v.maxLength(MAX_CODE_LENGTH, "The expected output is too long."), //check to see if its too long

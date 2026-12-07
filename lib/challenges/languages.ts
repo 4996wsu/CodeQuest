@@ -1,3 +1,4 @@
+// These match what's installed on the droplet hosting Piston
 export const LANGUAGES = {
 	python: {
 		label: "Python",

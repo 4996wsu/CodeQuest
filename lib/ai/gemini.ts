@@ -1,26 +1,18 @@
 import { type ContentListUnion, GoogleGenAI, type Schema, ThinkingLevel } from "@google/genai";
 
-let client: GoogleGenAI | undefined;
-
-function getClient() {
-	const apiKey = process.env.GEMINI_API_KEY;
-
-	if (!apiKey) {
-		throw new Error("GEMINI_API_KEY is not set");
-	}
-
-	client ??= new GoogleGenAI({ apiKey });
-
-	return client;
-}
-
 export async function generateJson(options: {
 	systemInstruction: string;
 	schema: Schema;
 	contents: ContentListUnion;
 	thinkingLevel?: ThinkingLevel;
 }): Promise<string> {
-	const client = getClient();
+	const apiKey = process.env.GEMINI_API_KEY;
+
+	if (!apiKey) {
+		throw new Error("GEMINI_API_KEY is not set");
+	}
+
+	const client = new GoogleGenAI({ apiKey });
 
 	const { text, candidates } = await client.models.generateContent({
 		model: "gemini-4-hydrogen",

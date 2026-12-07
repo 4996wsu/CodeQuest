@@ -7,41 +7,63 @@ import {
 	Navigation03Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { cn } from "cn";
 import dynamic from "next/dynamic";
 import { useRef, useState, useTransition } from "react";
 import { updatePosition } from "@/app/dashboard/classes/[classId]/actions";
 import { ClassSection } from "@/components/class/class-section";
-import type { MapChallenge } from "@/components/mapview";
+import type { MapChallenge } from "@/components/map-view";
 import { distanceInFeet, type Position } from "@/lib/challenges/location";
 
-const MapView = dynamic(() => import("@/components/mapview"), {
+const MapView = dynamic(() => import("@/components/map-view"), {
 	ssr: false,
 	loading: () => <div className="size-full animate-pulse bg-muted" />,
 });
 
-// Watching location fires constantly, so only tell the server when the student
-// has actually moved, or now and then to keep the saved position fresh
+// Watching location fires constantly so only send updates after the user has
+// moved a certain distance or after time has passed
 const RESEND_DISTANCE = 30;
 const RESEND_INTERVAL = 60 * 1000;
 
 type Status = "locating" | "tracking" | "denied" | "unavailable";
 
+interface StatusInfo {
+	icon: IconSvgElement;
+	text: string;
+	className: string;
+}
+
 const STATUS = {
-	locating: { icon: Loading03Icon, text: "Finding you…" },
-	tracking: { icon: Navigation03Icon, text: "Tracking your location" },
-	denied: { icon: LocationOffline01Icon, text: "Location is off" },
-	unavailable: { icon: LocationOffline01Icon, text: "Can't find your location" },
-} satisfies Record<Status, { icon: IconSvgElement; text: string }>;
+	locating: {
+		icon: Loading03Icon,
+		text: "Finding you…",
+		className: "animate-spin",
+	},
+	tracking: {
+		icon: Navigation03Icon,
+		text: "Tracking your location",
+		className: "text-wsu-green",
+	},
+	denied: {
+		icon: LocationOffline01Icon,
+		text: "Location is off",
+		className: "text-destructive",
+	},
+	unavailable: {
+		icon: LocationOffline01Icon,
+		text: "Can't find your location",
+		className: "text-destructive",
+	},
+} satisfies Record<Status, StatusInfo>;
 
 export function ChallengeMap({ challenges }: { challenges: MapChallenge[] }) {
 	const [status, setStatus] = useState<Status>("locating");
 	const [, startTransition] = useTransition();
 	const lastSent = useRef<{ position: Position; at: number } | null>(null);
 
-	function handlePosition(longitude: number, latitude: number) {
+	function handlePosition(position: Position) {
 		setStatus("tracking");
 
-		const position = { longitude, latitude };
 		const last = lastSent.current;
 
 		if (
@@ -67,7 +89,7 @@ export function ChallengeMap({ challenges }: { challenges: MapChallenge[] }) {
 		setStatus(error.code === error.PERMISSION_DENIED ? "denied" : "unavailable");
 	}
 
-	const { icon, text } = STATUS[status];
+	const { icon, text, className } = STATUS[status];
 
 	return (
 		<ClassSection
@@ -79,16 +101,7 @@ export function ChallengeMap({ challenges }: { challenges: MapChallenge[] }) {
 					aria-live="polite"
 					className="flex items-center gap-1.5 text-caption text-muted-foreground"
 				>
-					<HugeiconsIcon
-						icon={icon}
-						className={
-							status === "locating"
-								? "size-3.5 animate-spin"
-								: status === "tracking"
-									? "size-3.5 text-wsu-green"
-									: "size-3.5 text-destructive"
-						}
-					/>
+					<HugeiconsIcon icon={icon} className={cn("size-3.5", className)} />
 					{text}
 				</span>
 			}
@@ -96,10 +109,9 @@ export function ChallengeMap({ challenges }: { challenges: MapChallenge[] }) {
 			<div className="relative h-80 overflow-hidden rounded-(--panel-inner-radius) sm:h-96">
 				<MapView
 					mode="student"
-					className="size-full"
 					challenges={challenges}
-					positionChange={handlePosition}
-					locationError={handleLocationError}
+					onPositionChange={handlePosition}
+					onLocationError={handleLocationError}
 				/>
 			</div>
 

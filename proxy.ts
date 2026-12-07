@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
-import { isRole, roleHome } from "@/lib/auth/roles";
+import { roleHome } from "@/lib/auth/roles";
 
 const AUTH_ROUTES = ["/sign-in", "/sign-up"];
 const PROTECTED_PREFIXES = ["/dashboard"];
@@ -46,7 +46,7 @@ export async function proxy(request: NextRequest) {
 
 	if (user && (pathname === "/" || AUTH_ROUTES.includes(pathname))) {
 		const role = user.user_metadata?.role;
-		const home = roleHome(isRole(role) ? role : null);
+		const home = roleHome(role);
 
 		// Users without a valid role already fallback to root so this prevents
 		// redirect loops

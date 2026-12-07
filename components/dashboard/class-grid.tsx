@@ -41,7 +41,7 @@ export function ClassGrid({
 			<GridEmpty
 				icon={Alert02Icon}
 				empty={{
-					title: "Couldn’t load your classes",
+					title: "Couldn't load your classes",
 					description: "Refresh the page to try again.",
 				}}
 			/>

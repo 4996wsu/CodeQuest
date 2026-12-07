@@ -1,19 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import * as v from "valibot";
 import { type AiGrade, requestAiGrade } from "@/lib/ai/grading";
+import { findOwnedSubmission, ownsChallenge } from "@/lib/auth/ownership";
 import { getSessionUser } from "@/lib/auth/session";
+import { type ChallengeFormState, readChallengeForm, toTestCaseRows } from "@/lib/challenges/form";
 import type { LanguageId } from "@/lib/challenges/languages";
 import { isWithinUnlockRadius, type Position } from "@/lib/challenges/location";
-import { type ExecutionResult, execute, executeAll } from "@/lib/piston";
 import {
 	GradeSubmissionSchema,
 	RunCodeSchema,
 	SubmissionFeedbackSchema,
 	SubmissionScoreSchema,
 	SubmitSolutionSchema,
-} from "@/lib/schemas";
+} from "@/lib/challenges/schemas";
+import { type ExecutionResult, execute, executeAll } from "@/lib/piston";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,6 +33,17 @@ export interface SubmitSolutionState extends RunCodeState {
 }
 
 const RUNNER_DOWN = "The code runner isn't responding. Try again in a moment.";
+
+function revalidateChallenge(classId: number, challengeId: number) {
+	revalidatePath(`/dashboard/classes/${classId}`);
+	revalidatePath(`/dashboard/classes/${classId}/challenges/${challengeId}`);
+}
+
+function readId(formData: FormData, name: string) {
+	const id = Number(formData.get(name));
+
+	return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
 
 // Ignore whitespace differences
 function normalize(output: string) {
@@ -118,8 +132,7 @@ export async function submitSolution(input: {
 
 	if (solvedResult.data?.length) {
 		// This page may have been rendered before the solve so refresh it
-		revalidatePath(`/dashboard/classes/${challenge.ClassID}`);
-		revalidatePath(`/dashboard/classes/${challenge.ClassID}/challenges/${challengeId}`);
+		revalidateChallenge(challenge.ClassID, challengeId);
 
 		return { error: "You've already solved this challenge.", alreadySolved: true };
 	}
@@ -136,6 +149,8 @@ export async function submitSolution(input: {
 		ExpectedOutput: string | null;
 	}[];
 
+	// The admin client loads the hidden test cases for grading since RLS only
+	// allows students to read the first test case
 	try {
 		const { data, error } = await createAdminClient()
 			.from("TestCase")
@@ -186,6 +201,8 @@ export async function submitSolution(input: {
 
 	let recorded: boolean;
 
+	// Only the service role can execute record_submission, because the caller
+	// supplies the student ID and the score
 	try {
 		const { data, error } = await createAdminClient().rpc("record_submission", {
 			p_student_id: user.id,
@@ -206,9 +223,10 @@ export async function submitSolution(input: {
 		return { result, error: "Your code ran, but we couldn't save your submission." };
 	}
 
-	revalidatePath(`/dashboard/classes/${challenge.ClassID}`);
-	revalidatePath(`/dashboard/classes/${challenge.ClassID}/challenges/${challengeId}`);
+	revalidateChallenge(challenge.ClassID, challengeId);
 
+	// record_submission returns false when the stored submission is already
+	// correct, so this attempt is discarded
 	if (!recorded) {
 		return {
 			result,
@@ -243,19 +261,31 @@ export async function gradeSubmission(input: {
 	const { submissionId } = parsed.output;
 
 	const supabase = await createClient();
+	const owned = await findOwnedSubmission(supabase, user.id, submissionId);
 
-	const { data: submission, error } = await supabase
-		.from("Submission")
-		.select(
-			"ChallengeID, Code, Language, Output, Status, Challenges(Title, Description, Points, Classes(ProfessorID), Solutions(Solution))",
-		)
-		.eq("SubmissionID", submissionId)
-		.maybeSingle();
+	if (!owned) {
+		return { error: "That submission doesn't exist." };
+	}
 
-	if (error) console.error(error);
+	const [submissionResult, testCasesResult] = await Promise.all([
+		supabase
+			.from("Submission")
+			.select(
+				"Code, Language, Output, Status, Challenges(Title, Description, Solutions(Solution))",
+			)
+			.eq("SubmissionID", submissionId)
+			.single(),
+		supabase
+			.from("TestCase")
+			.select("Input, ExpectedOutput, Score")
+			.eq("ChallengeID", owned.challengeId),
+	]);
 
-	// RLS may let other professors read the row, so check ownership here too
-	if (!submission || submission.Challenges.Classes.ProfessorID !== user.id) {
+	const submission = submissionResult.data;
+
+	if (!submission) {
+		console.error(submissionResult.error);
+
 		return { error: "That submission doesn't exist." };
 	}
 
@@ -263,14 +293,12 @@ export async function gradeSubmission(input: {
 		return { error: "This submission has no code to grade." };
 	}
 
-	const { data: testCases, error: testCaseError } = await supabase
-		.from("TestCase")
-		.select("Input, ExpectedOutput, Score")
-		.eq("ChallengeID", submission.ChallengeID);
-
 	// Test cases are optional extra context, so grade without them on failure
-	if (testCaseError) console.error(testCaseError);
+	if (testCasesResult.error) {
+		console.error(testCasesResult.error);
+	}
 
+	const testCases = testCasesResult.data;
 	const challenge = submission.Challenges;
 
 	try {
@@ -278,7 +306,7 @@ export async function gradeSubmission(input: {
 			challenge: {
 				title: challenge.Title,
 				description: challenge.Description,
-				points: challenge.Points,
+				points: owned.points,
 				expectedOutput: challenge.Solutions?.Solution || null,
 			},
 			testCases: (testCases ?? []).map((t) => ({
@@ -326,16 +354,9 @@ export async function saveSubmissionFeedback(input: {
 	const { submissionId, feedback } = parsed.output;
 
 	const supabase = await createClient();
+	const owned = await findOwnedSubmission(supabase, user.id, submissionId);
 
-	const { data: submission, error: lookupError } = await supabase
-		.from("Submission")
-		.select("ChallengeID, Challenges(ClassID, Classes(ProfessorID))")
-		.eq("SubmissionID", submissionId)
-		.maybeSingle();
-
-	if (lookupError) console.error(lookupError);
-
-	if (!submission || submission.Challenges.Classes.ProfessorID !== user.id) {
+	if (!owned) {
 		return { error: "That submission doesn't exist." };
 	}
 
@@ -350,10 +371,7 @@ export async function saveSubmissionFeedback(input: {
 		return { error: "We couldn't save your feedback. Try again in a moment." };
 	}
 
-	const classId = submission.Challenges.ClassID;
-
-	revalidatePath(`/dashboard/classes/${classId}`);
-	revalidatePath(`/dashboard/classes/${classId}/challenges/${submission.ChallengeID}`);
+	revalidateChallenge(owned.classId, owned.challengeId);
 
 	return { success: true };
 }
@@ -382,25 +400,19 @@ export async function overrideSubmissionScore(input: {
 	const { submissionId, score } = parsed.output;
 
 	const supabase = await createClient();
+	const owned = await findOwnedSubmission(supabase, user.id, submissionId);
 
-	const { data: submission, error: lookupError } = await supabase
-		.from("Submission")
-		.select("ChallengeID, Challenges(ClassID, Points, Classes(ProfessorID))")
-		.eq("SubmissionID", submissionId)
-		.maybeSingle();
-
-	if (lookupError) console.error(lookupError);
-
-	if (!submission || submission.Challenges.Classes.ProfessorID !== user.id) {
+	if (!owned) {
 		return { error: "That submission doesn't exist." };
 	}
 
-	const maxPoints = submission.Challenges.Points;
-
-	if (score > maxPoints) {
-		return { error: `Points can't be more than ${maxPoints}.` };
+	if (score > owned.points) {
+		return { error: `Points can't be more than ${owned.points}.` };
 	}
 
+	// record_submission overwrites Score when the student submits again after an
+	// incorrect attempt, so an override on an incorrect submission lasts only until
+	// the next attempt
 	const { error } = await supabase
 		.from("Submission")
 		.update({ Score: score })
@@ -412,10 +424,115 @@ export async function overrideSubmissionScore(input: {
 		return { error: "We couldn't save the points. Try again in a moment." };
 	}
 
-	const classId = submission.Challenges.ClassID;
-
-	revalidatePath(`/dashboard/classes/${classId}`);
-	revalidatePath(`/dashboard/classes/${classId}/challenges/${submission.ChallengeID}`);
+	revalidateChallenge(owned.classId, owned.challengeId);
 
 	return { success: true };
+}
+
+export async function updateChallenge(
+	_prevState: ChallengeFormState,
+	formData: FormData,
+): Promise<ChallengeFormState> {
+	const form = readChallengeForm(formData);
+	const { values } = form;
+	const classId = readId(formData, "classId");
+	const challengeId = readId(formData, "challengeId");
+
+	const user = await getSessionUser();
+	const supabase = await createClient();
+
+	if (
+		user?.role !== "professor" ||
+		classId === null ||
+		challengeId === null ||
+		!(await ownsChallenge(supabase, user.id, classId, challengeId))
+	) {
+		return { values, error: "You don't have permission to edit this challenge." };
+	}
+
+	if (!form.challenge) {
+		return { values, fieldErrors: form.fieldErrors };
+	}
+
+	const { title, description, points, longitude, latitude, radius, hidden } = form.challenge;
+
+	// Updates the challenge, solution, and location in one transaction
+	const { error } = await supabase.rpc("update_challenge", {
+		challenge_id: challengeId,
+		class_id: classId,
+		title,
+		description,
+		solution: "",
+		points,
+		long: longitude,
+		lat: latitude,
+		radius,
+		hidden,
+	});
+
+	if (error) {
+		console.error(error);
+
+		return { values, error: "Something went wrong saving your changes." };
+	}
+
+	const { error: deleteError } = await supabase
+		.from("TestCase")
+		.delete()
+		.eq("ChallengeID", challengeId);
+
+	if (deleteError) {
+		console.error(deleteError);
+
+		return { values, error: "Your changes were saved, but the test cases weren't." };
+	}
+
+	const { error: insertError } = await supabase
+		.from("TestCase")
+		.insert(toTestCaseRows(challengeId, form.testCases));
+
+	if (insertError) {
+		console.error(insertError);
+
+		return { values, error: "Your changes were saved, but the test cases weren't." };
+	}
+
+	revalidateChallenge(classId, challengeId);
+	redirect(`/dashboard/classes/${classId}`);
+}
+
+export async function deleteChallenge(
+	_prevState: { error?: string },
+	formData: FormData,
+): Promise<{ error?: string }> {
+	const classId = readId(formData, "classId");
+	const challengeId = readId(formData, "challengeId");
+
+	const user = await getSessionUser();
+	const supabase = await createClient();
+
+	if (
+		user?.role !== "professor" ||
+		classId === null ||
+		challengeId === null ||
+		!(await ownsChallenge(supabase, user.id, classId, challengeId))
+	) {
+		return { error: "You don't have permission to delete this challenge." };
+	}
+
+	const { data, error } = await supabase
+		.from("Challenges")
+		.delete()
+		.eq("ChallengeID", challengeId)
+		.select("ChallengeID");
+
+	if (error || !data?.length) {
+		console.error(error);
+
+		return { error: "Something went wrong deleting that challenge." };
+	}
+
+	revalidatePath(`/dashboard/classes/${classId}`);
+
+	return {};
 }

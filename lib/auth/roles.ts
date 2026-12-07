@@ -6,12 +6,6 @@ export function isRole(value: unknown): value is Role {
 	return typeof value === "string" && ROLES.includes(value as Role);
 }
 
-export function roleHome(role: Role | null): string {
-	switch (role) {
-		case "student":
-		case "professor":
-			return "/dashboard";
-		default:
-			return "/";
-	}
+export function roleHome(role: unknown): string {
+	return isRole(role) ? "/dashboard" : "/";
 }

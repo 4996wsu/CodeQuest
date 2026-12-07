@@ -2,11 +2,10 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import * as v from "valibot";
 import { getSessionUser } from "@/lib/auth/session";
 import { ClassSchema, JoinClassSchema } from "@/lib/classes/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { toFieldErrors } from "@/lib/validation";
+import { parseFields } from "@/lib/validation";
 
 export interface ClassFormState {
 	error?: string;
@@ -22,13 +21,10 @@ function readClassForm(formData: FormData) {
 		description: formData.get("description")?.toString() ?? "",
 	};
 
-	const parsed = v.safeParse(ClassSchema, values);
+	const parsed = parseFields(ClassSchema, values);
 
 	if (!parsed.success) {
-		return {
-			values,
-			fieldErrors: toFieldErrors(v.flatten<typeof ClassSchema>(parsed.issues).nested ?? {}),
-		} as const;
+		return { values, fieldErrors: parsed.fieldErrors } as const;
 	}
 
 	return { values, output: parsed.output } as const;
@@ -172,15 +168,10 @@ export async function joinClass(
 		return { values, error: "Only students can join classes." };
 	}
 
-	const parsed = v.safeParse(JoinClassSchema, values);
+	const parsed = parseFields(JoinClassSchema, values);
 
 	if (!parsed.success) {
-		return {
-			values,
-			fieldErrors: toFieldErrors(
-				v.flatten<typeof JoinClassSchema>(parsed.issues).nested ?? {},
-			),
-		};
+		return { values, fieldErrors: parsed.fieldErrors };
 	}
 
 	const supabase = await createClient();

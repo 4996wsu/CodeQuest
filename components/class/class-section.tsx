@@ -82,7 +82,7 @@ export function SectionError({ what }: { what: string }) {
 	return (
 		<SectionEmpty
 			icon={Alert02Icon}
-			title={`Couldn’t load ${what}`}
+			title={`Couldn't load ${what}`}
 			description="Refresh the page to try again."
 		/>
 	);

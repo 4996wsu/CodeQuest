@@ -38,6 +38,7 @@ export async function execute(
 			version: piston.version,
 			files: [
 				{
+					// javac requires the file name to match the public class
 					name: language === "java" ? "Main" : "main",
 					content: code,
 				},

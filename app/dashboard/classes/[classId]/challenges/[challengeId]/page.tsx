@@ -29,8 +29,6 @@ export default async function ChallengePage(
 	const user = await requireSessionUser();
 	const supabase = await createClient();
 
-	// RLS decides who can see the challenge, so a missing row means not found
-	// or not allowed
 	const [challengeResult, submissionResult, position] = await Promise.all([
 		supabase
 			.from("Challenges")
@@ -80,7 +78,7 @@ export default async function ChallengePage(
 
 	const initialCode = submission && isLanguageId(submission.Language) ? submission.Code : null;
 	// Only the first test case is shown, the rest are kept for grading
-	const examples = challenge.TestCase.slice(0, 1);
+	const example = challenge.TestCase.at(0);
 
 	return (
 		<>
@@ -126,66 +124,56 @@ export default async function ChallengePage(
 				/>
 			)}
 
-			{examples.length > 0 && <Examples examples={examples} />}
+			{example && <Example example={example} />}
 
 			<CodeWorkspace
 				challengeId={challengeId}
 				initialLanguage={initialLanguage}
 				initialCode={initialCode}
 				solved={solved}
-				exampleInput={examples[0]?.Input ?? ""}
+				exampleInput={example?.Input ?? ""}
 			/>
 		</>
 	);
 }
 
-//shows visible test cases only
-function Examples({
-	examples,
+function Example({
+	example,
 }: {
-	examples: { Input: string | null; ExpectedOutput: string | null }[];
+	example: { Input: string | null; ExpectedOutput: string | null };
 }) {
 	return (
-		<Panel aria-labelledby="examples-heading">
+		<Panel aria-labelledby="example-heading">
 			<PanelHeader>
 				<PanelIcon icon={TestTube01Icon} />
 
-				<h2 className="text-label" id="examples-heading">
-					Examples
+				<h2 className="text-label" id="example-heading">
+					Example
 				</h2>
 			</PanelHeader>
 
 			<PanelSurface className="flex flex-col gap-4 p-5 sm:p-6">
 				<p className="text-caption text-muted-foreground">
 					Your program reads the input from stdin and must print the output exactly.
-					Don&apos;t print prompts like &quot;Enter a number&quot;. Run uses the first
-					example&apos;s input.
+					Don&apos;t print prompts like &quot;Enter a number&quot;. Run uses this input.
 				</p>
 
-				<ol className="flex flex-col gap-4">
-					{examples.map((example, index) => (
-						<li key={index} className="grid gap-3 sm:grid-cols-2">
-							{[
-								["Input", example.Input],
-								["Output", example.ExpectedOutput],
-							].map(([label, value]) => (
-								<div key={label} className="flex min-w-0 flex-col gap-1">
-									<span className="text-caption text-muted-foreground">
-										{label} {index + 1}
-									</span>
+				<div className="grid gap-3 sm:grid-cols-2">
+					{[
+						["Input", example.Input],
+						["Output", example.ExpectedOutput],
+					].map(([label, value]) => (
+						<div key={label} className="flex min-w-0 flex-col gap-1">
+							<span className="text-caption text-muted-foreground">{label}</span>
 
-									<pre className="m-0 overflow-auto rounded-xl bg-muted px-3 py-2 font-mono text-sm whitespace-pre-wrap">
-										{value || (
-											<span className="text-muted-foreground italic">
-												(empty)
-											</span>
-										)}
-									</pre>
-								</div>
-							))}
-						</li>
+							<pre className="m-0 overflow-auto rounded-xl bg-muted px-3 py-2 font-mono text-sm whitespace-pre-wrap">
+								{value || (
+									<span className="text-muted-foreground italic">(empty)</span>
+								)}
+							</pre>
+						</div>
 					))}
-				</ol>
+				</div>
 			</PanelSurface>
 		</Panel>
 	);
