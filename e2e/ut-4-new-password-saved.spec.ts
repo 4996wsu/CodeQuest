@@ -1,11 +1,11 @@
 //11.29 - Haniah Ahmed - checking if the new password saves correctly
 
 import { test, expect } from "@playwright/test";
+import { accounts } from "./helpers/accounts";
 import { makeClient } from "./helpers/supabase";
 
-const email = "UT1haniahTest@gmail.com";
-const oldPassword = "UT1@haniahTest";
-const newPassword = "UT1@haniahTestReset";
+const { email, password: oldPassword } = accounts.newPassword;
+const newPassword = `${oldPassword}-new`;
 
 // put the old password back, even if the test failed
 test.afterAll(async () => {

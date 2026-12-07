@@ -4,17 +4,25 @@ test.use({
 	storageState: "playwright/.auth/student.json",
 });
 
-test("IT-5: Student Joins a Class", async ({ page }) => {
+test("IT-5: Student Joins a Class", async ({ page, browser, baseURL }) => {
 	const studentPage = page;
-	const baseURL = "http://localhost:3000";
 	const className = "CSC 4996";
 	const description = "Class used for testing.";
 
-	const realCode = process.env.IT5_JOIN_CODE?.trim();
+	// Read the join code IT-4 created from the professor's class page.
+	const professor = await browser.newContext({
+		baseURL,
+		storageState: "playwright/.auth/professor.json",
+	});
+	const professorPage = await professor.newPage();
 
-	if (!realCode) {
-		throw new Error("Set IT5_JOIN_CODE to the real CSC 4996 join code.");
-	}
+	await professorPage.goto("/dashboard");
+	await professorPage.getByRole("link", { name: className, exact: true }).click();
+
+	const realCode = (await professorPage.locator("code").innerText()).trim();
+	await professor.close();
+
+	expect(realCode).not.toBe("");
 
 	// Change exactly one character to create the invalid test code.
 	const lastCharacter = realCode.slice(-1);
@@ -24,7 +32,7 @@ test("IT-5: Student Joins a Class", async ({ page }) => {
 	expect(invalidCode).not.toBe(realCode);
 
 	// Student opens the dashboard.
-	await studentPage.goto(`${baseURL}/dashboard`);
+	await studentPage.goto("/dashboard");
 
 	const studentClassLink = studentPage.getByRole("link", {
 		name: className,

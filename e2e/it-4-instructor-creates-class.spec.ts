@@ -10,7 +10,7 @@ test("IT-4: Instructor Creates a Class", async ({ page, context }) => {
 	const className = "CSC 4996";
 	const description = "Class used for testing.";
 
-	await page.goto("http://localhost:3000/dashboard");
+	await page.goto("/dashboard");
 
 	// Click Create a class
 	await page
@@ -106,9 +106,6 @@ test("IT-4: Instructor Creates a Class", async ({ page, context }) => {
 	await expect
 		.poll(() => page.evaluate(() => navigator.clipboard.readText()))
 		.toBe(displayedCode);
-
-	// Record the join code for IT-5.
-	console.log(`IT-5 Join Code: ${displayedCode}`);
 
 	// Refresh the page.
 	await page.reload();

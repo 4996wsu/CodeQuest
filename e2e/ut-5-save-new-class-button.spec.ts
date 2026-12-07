@@ -9,7 +9,7 @@ test("UT-5: Save New Class Button", async ({ page }) => {
 	const description = "Java test class description";
 
 	// Open the Professor Dashboard.
-	await page.goto("http://localhost:3000/dashboard");
+	await page.goto("/dashboard");
 
 	// Open the Create Class dialog.
 	await page

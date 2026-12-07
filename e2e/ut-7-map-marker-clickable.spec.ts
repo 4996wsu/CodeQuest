@@ -5,7 +5,8 @@ test.use({
 });
 
 test("UT-7: Map Marker Clickable", async ({ page }) => {
-	await page.goto("http://localhost:3000/dashboard");
+	await page.goto("/dashboard");
+	await page.locator('a[href^="/dashboard/classes/"]').first().click();
 
 	await page
 		.getByRole("link", {
@@ -13,17 +14,7 @@ test("UT-7: Map Marker Clickable", async ({ page }) => {
 		})
 		.click();
 
-	await page
-		.getByRole("textbox", {
-			name: "What should the challenge be",
-		})
-		.fill("for loop");
-
-	await page
-		.getByRole("button", {
-			name: "Generate",
-		})
-		.click();
+	await expect(page).toHaveURL(/\/challenges\/new\/?$/);
 
 	const map = page.getByRole("region", { name: "Map" });
 
@@ -31,15 +22,10 @@ test("UT-7: Map Marker Clickable", async ({ page }) => {
 	await expect(map).toBeVisible();
 
 	// Click a location on the map.
-	await map.click({
-		position: {
-			x: 291,
-			y: 142,
-		},
-	});
+	await map.click();
 
-	// Verify a Mapbox marker appears.
-	const marker = map.locator(".mapboxgl-marker");
+	// Verify a Mapbox marker appears. Markers are drawn beside the canvas, not inside it.
+	const marker = page.locator(".mapboxgl-marker");
 
 	await expect(marker).toHaveCount(1);
 	await expect(marker).toBeVisible();

@@ -2,12 +2,12 @@
 
 //relevant imports
 import { test, expect, type Page } from "@playwright/test";
+import { accounts } from "./helpers/accounts";
 import { makeClient } from "./helpers/supabase";
 
 //variables, new and old credentials
-const email = process.env.TEST_RESET_EMAIL!;
-const oldPassword = process.env.TEST_RESET_PASSWORD!;
-const newPassword = process.env.TEST_RESET_NEW_PASSWORD!;
+const { email, password: oldPassword } = accounts.passwordReset;
+const newPassword = `${oldPassword}-new`;
 
 //helper func: fills out sign in page with neccessary credentials and presses the button
 async function signIn(page: Page, email: string, password: string) {

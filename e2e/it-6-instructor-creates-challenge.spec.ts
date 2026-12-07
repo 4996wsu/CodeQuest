@@ -16,7 +16,7 @@ test("IT-6: Instructor Creates a Challenge", async ({ page }) => {
 	const output2 = "0\n2\n4\n6\n8";
 
 	// Sign in as Professor and open CSC 4996.
-	await page.goto("http://localhost:3000/dashboard");
+	await page.goto("/dashboard");
 
 	const classLink = page.getByRole("link", {
 		name: className,
