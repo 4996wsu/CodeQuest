@@ -2,7 +2,7 @@
 
 //relevant imports
 import { test, expect, type Page } from "@playwright/test";
-import { makeClient } from "../tests/unit-haniah/helpers/supabase";
+import { makeClient } from "./helpers/supabase";
 
 //variables, new and old credentials
 const email = process.env.TEST_RESET_EMAIL!;

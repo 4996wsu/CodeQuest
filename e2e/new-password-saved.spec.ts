@@ -1,7 +1,7 @@
 //11.29 - Haniah Ahmed - checking if the new password saves correctly
 
 import { test, expect } from "@playwright/test";
-import { makeClient } from "../tests/unit-haniah/helpers/supabase";
+import { makeClient } from "./helpers/supabase";
 
 const email = "UT1haniahTest@gmail.com";
 const oldPassword = "UT1@haniahTest";
