@@ -21,7 +21,7 @@ export interface SubmissionStats {
 	meanAttempts: number | null;
 }
 
-//the running tota for a single student
+//the running total for a single student
 interface StudentSummary {
 	attempts: number;
 	best: number | null;
@@ -50,7 +50,7 @@ function median(sorted: readonly number[]) {
 
 //most common value, lower score preference
 function mode(sorted: readonly number[]) {
-	const counts = new Map<number, number>(); //median counting score
+	const counts = new Map<number, number>(); //number of times is shows up
 	let best: number | null = null;
 	let bestCount = 0;
 
@@ -80,7 +80,7 @@ export function getSubmissionStats(
 
 		summary.attempts += 1; //each row is an attempt
 
-		//zero score doesnt count
+		//null score doesnt count
 		if (Score !== null) summary.best = Math.max(summary.best ?? Score, Score);
 
 		if (Status === "correct") summary.solved = true;
