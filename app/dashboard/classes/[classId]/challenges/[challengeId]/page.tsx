@@ -262,7 +262,7 @@ async function ProfessorView({
 				</div>
 			</div>
 
-			{/* stats: hidden with nothign with error */}
+			{/* only show when it workd*/}
 			{!submissionsResult.error && submissions.length > 0 && (
 				<SubmissionStats stats={stats} maxScore={challenge.Points} />
 			)}
