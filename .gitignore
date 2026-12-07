@@ -53,3 +53,4 @@ supabase/.temp/
 supabase/.branches/
 
 /playwright/.auth/
+/playwright/.auth/
